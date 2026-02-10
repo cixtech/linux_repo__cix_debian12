@@ -1,0 +1,10 @@
+[Unit]
+Description=Cix Docker env service
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/cix_docker_env.sh
+
+[Install]
+WantedBy=multi-user.target

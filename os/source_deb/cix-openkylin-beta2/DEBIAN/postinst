@@ -1,0 +1,51 @@
+#!/bin/bash
+# 指定环境变量
+sed -i 's/Exec=/Exec=env LD_LIBRARY_PATH=\/opt\/cixgpu-open\/lib\/aarch64-linux-gnu; /' /etc/xdg/autostart/ukui-menu.desktop
+sed -i 's/Exec=/Exec=env LD_LIBRARY_PATH=\/opt\/cixgpu-open\/lib\/aarch64-linux-gnu; /' /etc/xdg/autostart/ukui-panel.desktop
+
+if [ -e /etc/xdg/autostart/kylin-aiassistant-autostart.desktop ];then
+       sed -i 's/Exec=/Exec=env MESA_LOADER_DRIVER_OVERRIDE=zink LD_LIBRARY_PATH=\/opt\/cixgpu-open\/lib\/aarch64-linux-gnu; /' /etc/xdg/autostart/kylin-aiassistant-autostart.desktop
+       if [ -e /opt/cix/kylin-v10-rc4-release-build.txt ];then
+	       # for kylin-v10-rc4
+	        rm -rf /z # this temp file for tar cpzf
+		mkdir -p /home/openkylin/.config/kylin-ai/ondevice/nlp
+		cp -rf /opt/nlpserver.json /home/openkylin/.config/kylin-ai/ondevice/nlp/nlpserver.json
+		chown -R openkylin:openkylin /home/openkylin/.config
+		echo "export LANGUAGE=zh_CN.UTF-8" >> /etc/profile
+       else
+	       # for openkylin 2.0 release
+	       mkdir -p /root/.config/kylin-ai/ondevice/nlp
+	       cp -rf /opt/nlpserver.json /root/.config/kylin-ai/ondevice/nlp/nlpserver.json
+	fi
+        cp -rf /opt/libkylin-ondevice-nlp-engine.so /usr/lib/aarch64-linux-gnu/libkylin-ondevice-nlp-engine.so
+fi
+if [ -e /usr/bin/kylin-wlcom ];then
+   cp -rf /opt/kylin-wlcom /usr/bin/kylin-wlcom
+   cp -rf /opt/libwlroots.so.12 /usr/lib/aarch64-linux-gnu/libwlroots.so.12
+   cp -rf /opt/lightdm.conf /etc/lightdm/lightdm.conf
+fi
+
+if [ -e /usr/share/applications/kylin-video.desktop ];then
+	sed -i 's/Exec=/Exec=env MESA_LOADER_DRIVER_OVERRIDE=zink LD_LIBRARY_PATH=\/opt\/cixgpu-open\/lib\/aarch64-linux-gnu; /' /usr/share/applications/kylin-video.desktop
+fi
+
+if [ -e /usr/share/applications/kylin-photo-viewer.desktop ];then
+	sed -i 's/Exec=/Exec=env MESA_LOADER_DRIVER_OVERRIDE=zink LD_LIBRARY_PATH=\/opt\/cixgpu-open\/lib\/aarch64-linux-gnu; /' /usr/share/applications/kylin-photo-viewer.desktop
+fi
+
+sed -i '/# rc.local/a update-alternatives --set iptables  /usr/sbin/iptables-legacy' /etc/rc.local
+
+echo "gsettings set org.ukui.power-manager sleep-computer-ac -1
+gsettings set org.ukui.power-manager sleep-computer-battery -1
+gsettings set org.ukui.power-manager sleep-display-ac -1
+gsettings set org.ukui.power-manager sleep-display-battery -1" > /etc/profile.d/cix-suspend.sh
+
+#add env for npu unit test
+echo "LD_LIBRARY_PATH=/usr/share/cix/lib/" >> /etc/environment
+
+#add env to /etc/profile
+echo "add profile....."
+echo "export PATH=/usr/share/cix/bin:$PATH" >> /etc/profile
+
+#Hide sogou softkeyboard
+sed -i '/^panel\.softkeyboard\.show\s*=\s*auto$/c\panel.softkeyboard.show = false' /etc/cpis/modules/im/fcitx5/com.sogou.ime.ng.fcitx5.kylin/keyflow.ini

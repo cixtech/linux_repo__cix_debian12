@@ -1,0 +1,61 @@
+#!/bin/bash
+glib-compile-schemas  /usr/share/glib-2.0/schemas
+sed -i "/WaylandEnable/i\XorgEnable=false"  /etc/gdm3/daemon.conf
+sed -i "/ACTION!=\"add|change|move\",/aENV{INTERFACE}==\"*p2p*\",  ENV{NM_UNMANAGED}=\"1\"" /usr/lib/udev/rules.d/85-nm-unmanaged.rules
+
+if [[ -e "/usr/share/applications/org.fcitx.Fcitx5.desktop" ]]; then
+   echo "cp fcitx file ..."
+   cp -fp /usr/share/applications/org.fcitx.Fcitx5.desktop /etc/xdg/autostart
+else
+   echo "no fcitx file ..."
+fi
+#mv /lib/systemd/systemd-logind /lib/systemd/bak-logind
+#mv /lib/systemd/cix-logind   /lib/systemd/systemd-logind
+#mv /usr/libexec/gsd-power   /usr/libexec/bak-gsd-power
+#mv /usr/libexec/cix-gsd-power   /usr/libexec/gsd-power
+mv /usr/share/pulseaudio/alsa-mixer/paths/analog-output-headphones.conf /usr/share/pulseaudio/alsa-mixer/paths/analog-output-headphones.conf_bak
+mv /usr/share/pulseaudio/alsa-mixer/paths/cix-analog-output-headphones.conf /usr/share/pulseaudio/alsa-mixer/paths/analog-output-headphones.conf
+
+mv /usr/share/initramfs-tools/init /usr/share/initramfs-tools/original/
+mv /usr/share/initramfs-tools/original/cix_init /usr/share/initramfs-tools/init
+
+mv /usr/share/initramfs-tools/scripts/init-top/udev /usr/share/initramfs-tools/original/
+mv /usr/share/initramfs-tools/original/cix_udev /usr/share/initramfs-tools/scripts/init-top/udev
+
+mv /usr/share/initramfs-tools/scripts/init-premount/plymouth /usr/share/initramfs-tools/original/
+mv /usr/share/initramfs-tools/original/cix_plymouth /usr/share/initramfs-tools/scripts/init-premount/
+
+mv /lib/aarch64-linux-gnu/gstreamer-1.0/libgstpipewire.so /lib/aarch64-linux-gnu/gstreamer-1.0/libgstpipewire.so_bk
+mv /lib/aarch64-linux-gnu/gstreamer-1.0/libgstpipewire.so_cix /lib/aarch64-linux-gnu/gstreamer-1.0/libgstpipewire.so
+
+sed -i 's/\#HandleLidSwitch=suspend/HandleLidSwitch=suspend /' /etc/systemd/logind.conf
+sed -i 's/\#HandleLidSwitchExternalPower=suspend/HandleLidSwitchExternalPower=suspend /' /etc/systemd/logind.conf
+sed -i 's/\#HandleLidSwitchDocked=ignore/HandleLidSwitchDocked=suspend /' /etc/systemd/logind.conf
+sed -i 's/\#LidSwitchIgnoreInhibited=yes/LidSwitchIgnoreInhibited=yes /' /etc/systemd/logind.conf
+sed -i 's/\#HandlePowerKey=poweroff/HandlePowerKey=ignore /' /etc/systemd/logind.conf
+sed -i '/OPTIONS+="static_node=snd\/timer"/ s/$/, MODE="0666"/'  /usr/lib/udev/rules.d/50-udev-default.rules
+sed -i 's/plymouth-quit-wait.service//g' /lib/systemd/system/serial-getty\@.service
+sed -i 's/\#AllowHibernation=yes/AllowHibernation=no /' /etc/systemd/sleep.conf
+
+systemctl mask NetworkManager-wait-online.service
+systemctl mask systemd-networkd-wait-online.service
+systemctl mask dhcpcd.service
+
+[ -z `cat /etc/rc.local | grep  timedatectl` ] && sed -i "/exit 0/i timedatectl set-local-rtc 1" /etc/rc.local
+
+if [[ -e "/usr/share/applications/smplayer.desktop" ]]; then
+sed -i 's/Exec=smplayer /Exec=env QT_QPA_PLATFORM=xcb; smplayer /' /usr/share/applications/smplayer.desktop
+fi
+
+ln -sf /usr/lib/systemd/user/pulseaudio-bluetooth-autoconnect.service /etc/systemd/user/default.target.wants/pulseaudio-bluetooth-autoconnect.service
+
+systemctl enable bluetooth-autoconnect
+
+if [[ -e "/usr/share/applications/chromium.desktop" ]]; then
+sed -i '/Exec=/ s/$/ --gtk-version=4/'  /usr/share/applications/chromium.desktop
+fi
+
+
+if [[ -e "/usr/lib/systemd/system/systemd-firstboot.service" ]] && [[ -e "/usr/sbin/rfkill" ]]; then
+    sed -i "/ExecStart/a ExecStartPost=/bin/bash -c 'rfkill block bluetooth'" /usr/lib/systemd/system/systemd-firstboot.service
+fi

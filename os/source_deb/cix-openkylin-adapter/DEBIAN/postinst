@@ -1,0 +1,52 @@
+#!/bin/bash
+#1, 修改权限
+echo "changer dbus owner......"
+chown root:messagebus /usr/lib/dbus-1.0/dbus-daemon-launch-helper
+chmod u+s  /usr/lib/dbus-1.0/dbus-daemon-launch-helper
+chown -R  root:root /usr/lib/aarch64-linux-gnu/NetworkManager/1.42.4
+
+#安装vlc播放器
+#echo "install vlc......"
+#apt update
+#apt install -y  libgles2
+#apt install -y  vlc
+
+
+#4，修改服务启动脚本/usr/lib/systemd/system/lightdm.service
+echo "mdy lightdm.service......."
+#ExecStartPre=/bin/sh -c 'ln -s /dev/dma_heap/reserved /dev/dma_heap/linux,cma ; [ "$(basename $(cat /etc/X11/default-display-manager 2>/dev/null))" = "lightdm" ]'
+sed -i "/^ExecStartPre=*/c\ExecStartPre=/bin/sh -c 'ln -s /dev/dma_heap/reserved /dev/dma_heap/linux,cma ; [ "$(basename $(cat /etc/X11/default-display-manager 2>/dev/null))" = "lightdm" ]' " /usr/lib/systemd/system/lightdm.service
+
+
+#5，添加环境变量 /etc/profile
+echo "add profile....."
+echo "
+export LD_LIBRARY_PATH=/usr/share/cix/lib
+export GST_PLUGIN_PATH_1_0=/usr/share/cix/lib/gstreamer-1.0
+export GST_PLUGIN_SCANNER=/usr/share/cix/libexec/gstreamer-1.0/gst-plugin-scanner
+export PATH=/usr/share/cix/bin:$PATH
+export KWIN_COMPOSE=O2ES
+export QT_OPENGL=es2
+export GDK_GL=gles
+export GST_GL_API=gles2
+" >> /etc/profile
+
+#,使能NetworkManager
+systemctl enable NetworkManager
+#更新配置
+glib-compile-schemas  /usr/share/glib-2.0/schemas
+
+chmod +x /usr/sbin/cix_load.sh
+systemctl enable cix_loadmod
+
+sed -i '/LANG/s/LANG=zh_CN.UTF-8/LANG=en_US.UTF-8/' /etc/locale.conf
+
+
+echo "mdy ukui-menu......."
+sed -i '/Exec=/s/Exec=\/usr\/bin\/ukui-menu %u/Exec=env LD_LIBRARY_PATH=\/usr\/lib\/openkylin\/; \/usr\/bin\/ukui-menu %u/' /etc/xdg/autostart/ukui-menu.desktop
+echo "mdy zink env...."
+sed -i 's/^Exec=/Exec=env MESA_LOADER_DRIVER_OVERRIDE=zink; /' /usr/share/applications/mate-terminal.desktop 
+sed -i 's/Exec=/Exec=env MESA_LOADER_DRIVER_OVERRIDE=zink; /' /usr/share/applications/firefox.desktop
+
+
+

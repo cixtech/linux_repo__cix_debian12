@@ -1,0 +1,24 @@
+#!/bin/bash
+#移除laptop服务
+#mv /usr/sbin/laptop_mode  /usr/sbin/laptop_mode-bak
+
+#关闭自动休眠
+glib-compile-schemas  /usr/share/glib-2.0/schemas
+
+#,使能NetworkManager
+systemctl enable NetworkManager ssh
+
+#chmod +x /usr/sbin/cix_modules_load.sh
+#systemctl enable cix_modload
+if [[ -e "/etc/systemd/logind.conf" ]]; then
+sed -i 's/\#HandlePowerKey=poweroff/HandlePowerKey=ignore /' /etc/systemd/logind.conf
+fi
+
+if [[ -e "/usr/share/applications/smplayer.desktop" ]]; then
+sed -i 's/Exec=smplayer /Exec=env QT_QPA_PLATFORM=xcb; smplayer /' /usr/share/applications/smplayer.desktop
+fi
+
+if [[ -e "/usr/share/vulkan/icd.d/lvp_icd.aarch64.json" ]]; then
+rm -rf /usr/share/vulkan/icd.d/lvp_icd.aarch64.json
+fi
+

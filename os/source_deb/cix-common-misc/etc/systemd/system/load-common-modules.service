@@ -1,0 +1,10 @@
+[Unit]
+Description=Load common modules
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/load-common-modules.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sysinit.target

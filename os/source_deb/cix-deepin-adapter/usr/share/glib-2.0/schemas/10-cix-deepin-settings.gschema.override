@@ -1,0 +1,14 @@
+[com.deepin.wrap.gnome.settings-daemon.plugins.power]
+sleep-inactive-ac-timeout=0
+sleep-inactive-ac-type='nothing'
+sleep-inactive-battery-timeout=0
+sleep-inactive-battery-type='nothing'
+
+[com.deepin.dde.power]
+battery-sleep-delay=0
+battery-screen-black-delay=0
+battery-screensaver-delay=0
+line-power-sleep-delay=0
+line-power-screen-black-delay=0
+line-power-screensaver-delay=0
+

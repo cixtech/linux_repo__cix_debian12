@@ -1,0 +1,52 @@
+#!/bin/sh -e
+
+PREREQS=""
+
+prereqs() { echo "$PREREQS"; }
+
+case "$1" in
+    prereqs)
+    prereqs
+    exit 0
+    ;;
+esac
+
+if [ -w /sys/kernel/uevent_helper ]; then
+	echo > /sys/kernel/uevent_helper
+fi
+
+if [ "${quiet:-n}" = "y" ]; then
+	log_level=notice
+else
+	log_level=info
+fi
+export > /run/initramfs/udev.log
+
+case $resume in
+     UUID=*)
+          RESUME="${resume#UUID=}"
+          echo "resume has uuid" >> /run/initramfs/udev.log
+          echo $RESUME  >> /run/initramfs/udev.log
+          ;;
+     PARTUUID=*)
+          RESUME="${resume#PARTUUID=}"
+          echo "resume has part uuid" >> /run/initramfs/udev.log
+          echo $RESUME >> /run/initramfs/udev.log
+esac
+echo $RESUME >> /run/initramfs/udev.log
+
+if [ -z `blkid | grep $RESUME | grep swsuspend` ]; then
+	echo "no std img,exit" >> /run/initramfs/udev.log
+#	exit 0
+fi
+
+echo "fount std img,load some ko" >> /run/initramfs/udev.log
+
+SYSTEMD_LOG_LEVEL=$log_level /lib/systemd/systemd-udevd --daemon --resolve-names=never
+
+udevadm trigger --type=subsystems --action=add
+udevadm trigger --type=devices --action=add
+udevadm settle || true
+
+# Leave udev running to process events that come in out-of-band (like USB
+# connections)

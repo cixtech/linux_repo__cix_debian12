@@ -1,0 +1,6 @@
+Package: cix-openkylin-adapter
+Version: 0.0.1
+Architecture: arm64
+Maintainer: os <jenny.guo@cix.tech.com>
+Depends: libglib2.0-0
+Description: Used as openkylin os customize

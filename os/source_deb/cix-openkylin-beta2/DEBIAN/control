@@ -1,0 +1,6 @@
+Package: cix-openkylin-beta2
+Version: 0.0.1
+Architecture: arm64
+Maintainer: os <guomin.chen@cix.tech.com>
+Depends:
+Description: Used as openkylin-beta2 os customize

@@ -1,0 +1,12 @@
+[Unit]
+Description=cix resume service
+
+After=systemd-udev-settle.service load-modules.service
+Wants=systemd-udev-settle.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/cix_resume.sh
+
+[Install]
+WantedBy=sysinit.target

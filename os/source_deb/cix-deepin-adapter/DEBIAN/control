@@ -1,0 +1,6 @@
+Package: cix-deepin-adapter
+Version: 0.0.1
+Architecture: arm64
+Maintainer: os <jenny.guo@cix.tech.com>
+Depends:
+Description: Used as deepin os customize

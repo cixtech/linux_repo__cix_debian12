@@ -1,0 +1,4 @@
+#!/bin/sh
+#
+#cp -r /lib/modules/${version}/extra ${DESTDIR}/lib/modules/${version}/
+cp -r /lib/modules/${version}/kernel/drivers/gpu/drm/cix  ${DESTDIR}/lib/modules/${version}/kernel/drivers/gpu/drm/

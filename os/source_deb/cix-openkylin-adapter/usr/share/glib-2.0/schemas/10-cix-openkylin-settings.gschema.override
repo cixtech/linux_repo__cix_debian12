@@ -1,0 +1,5 @@
+[org.ukui.power-manager]
+sleep-computer-ac=-1
+sleep-display-ac=-1
+sleep-computer-battery=-1
+sleep-display-battery=-1

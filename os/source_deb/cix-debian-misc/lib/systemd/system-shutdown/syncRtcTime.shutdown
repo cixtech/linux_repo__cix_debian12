@@ -1,0 +1,12 @@
+#!/bin/bash
+SYSTEM_TIME=$(date +%s)
+RTC_TIME=$(date -d "$(hwclock)" +%s)
+
+echo  "System time  $SYSTEM_TIME,RTC time $RTC_TIME"
+DIFF=$(($SYSTEM_TIME - $RTC_TIME))
+ABS_DIFF=${DIFF#-}
+
+if [ $ABS_DIFF -ge 5 ]; then
+    hwclock --systohc
+    echo "System time synced to RTC (delta: $ABS_DIFF seconds)"
+fi

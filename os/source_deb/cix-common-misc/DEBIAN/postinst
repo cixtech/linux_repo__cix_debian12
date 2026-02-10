@@ -1,0 +1,31 @@
+#!/bin/bash
+
+if [[ -e "/usr/lib/udev/rules.d/80-net-setup-link.rules" ]]; then
+    sed -i 's/NAME=\"$env{ID_NET_NAME}\"/NAME=\"$env{ID_NET_SLOT}\"/' /usr/lib/udev/rules.d/80-net-setup-link.rules
+fi
+if [[ -e "/etc/bluetooth/input.conf" ]]; then
+    sed -ie "s:.*UserspaceHID=.*:UserspaceHID=true:" /etc/bluetooth/input.conf
+fi
+if [[ -e "/etc/sysctl.conf" ]]; then
+    sed -ie "s:.*.net.ipv4.ip_forward=1*:net.ipv4.ip_forward=1:" /etc/sysctl.conf
+fi
+if [[ -e "/usr/lib/udev/rules.d/85-nm-unmanaged.rules" ]]; then
+    sed -i "/ACTION!=\"add|change|move\",/aENV{INTERFACE}==\"*p2p*\",  ENV{NM_UNMANAGED}=\"1\"" /usr/lib/udev/rules.d/85-nm-unmanaged.rules
+fi
+
+
+[ -z `cat /etc/rc.local | grep  cix_audio_codec` ] && sed -i "/exit 0/i/usr/bin/cix_audio_codec.sh" /etc/rc.local
+
+
+#set zone as Shanghai
+zone=$(readlink /etc/localtime)
+result=$(echo $zone | grep "Shanghai")
+if [[ $result == "" ]];then
+ln -sf /usr/share/zoneinfo/Asia/Shanghai  /etc/localtime
+fi
+
+
+# Enable the service to start on boot
+systemctl enable load-common-modules.service || true
+
+

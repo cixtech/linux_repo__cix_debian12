@@ -1,0 +1,13 @@
+
+[Unit]
+Description = adbd service daemon
+After=network.target
+
+[Service]
+#Type=forking
+#ExecStart = /usr/bin/cix_adbd_add.sh start
+#User=root
+
+[Install]
+#WantedBy = sysinit.target
+

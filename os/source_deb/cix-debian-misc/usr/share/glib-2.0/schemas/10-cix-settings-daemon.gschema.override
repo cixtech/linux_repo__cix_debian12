@@ -1,0 +1,18 @@
+
+[org.gnome.desktop.session]
+idle-delay=0
+[org.gnome.settings-daemon.plugins.power]
+sleep-inactive-ac-type='nothing'
+
+[org.gnome.shell]
+enabled-extensions=['unredirect@vaina.lt', 'kimpanel@kde.org']
+disable-user-extensions=false
+
+[org.gnome.desktop.wm.keybindings]
+show-desktop=['<Super>d']
+
+[org.gnome.software]
+allow-updates=false
+
+[org.gnome.calculator]
+refresh-interval=0
