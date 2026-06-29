@@ -1,4 +1,10 @@
 #!/bin/sh
-#
-#cp -r /lib/modules/${version}/extra ${DESTDIR}/lib/modules/${version}/
-cp -r /lib/modules/${version}/kernel/drivers/gpu/drm/cix  ${DESTDIR}/lib/modules/${version}/kernel/drivers/gpu/drm/
+src_drm="/lib/modules/${version}/kernel/drivers/gpu/drm/cix"
+dst_drm="${DESTDIR}/lib/modules/${version}/kernel/drivers/gpu/drm"
+if [ -d "$src_drm" ]; then
+	mkdir -p "$dst_drm"
+	cp -a "$src_drm" "$dst_drm/"
+	echo "cix_ko: copied $src_drm -> $dst_drm/"
+else
+	echo "cix_ko: skip (not found): $src_drm" >&2
+fi

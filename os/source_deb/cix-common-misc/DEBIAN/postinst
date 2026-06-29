@@ -13,10 +13,6 @@ if [[ -e "/usr/lib/udev/rules.d/85-nm-unmanaged.rules" ]]; then
     sed -i "/ACTION!=\"add|change|move\",/aENV{INTERFACE}==\"*p2p*\",  ENV{NM_UNMANAGED}=\"1\"" /usr/lib/udev/rules.d/85-nm-unmanaged.rules
 fi
 
-
-[ -z `cat /etc/rc.local | grep  cix_audio_codec` ] && sed -i "/exit 0/i/usr/bin/cix_audio_codec.sh" /etc/rc.local
-
-
 #set zone as Shanghai
 zone=$(readlink /etc/localtime)
 result=$(echo $zone | grep "Shanghai")

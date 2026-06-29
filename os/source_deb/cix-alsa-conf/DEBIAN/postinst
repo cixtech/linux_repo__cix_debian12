@@ -1,0 +1,36 @@
+#!/bin/sh
+set -e
+
+CODEC_SERVICE="cix-audio-codec.service"
+SELECTOR="/usr/lib/cix-alsa-conf/select-hifi-profile"
+LEGACY_HOOK="/usr/bin/cix_audio_codec.sh"
+
+cleanup_legacy_rc_local() {
+    if [ -f /etc/rc.local ]; then
+        sed -i "\|${LEGACY_HOOK}|d" /etc/rc.local || true
+    fi
+}
+
+case "$1" in
+    configure)
+        cleanup_legacy_rc_local
+
+        if [ -x "$SELECTOR" ]; then
+            "$SELECTOR"
+        fi
+
+        if command -v systemctl >/dev/null 2>&1; then
+            systemctl daemon-reload >/dev/null 2>&1 || true
+
+            # 启用并启动cix-audio-codec.service，确保I2S初始化
+            systemctl enable "$CODEC_SERVICE" >/dev/null 2>&1 || true
+            systemctl restart "$CODEC_SERVICE" >/dev/null 2>&1 || \
+                systemctl start "$CODEC_SERVICE" >/dev/null 2>&1 || true
+        fi
+        ;;
+    abort-upgrade|abort-remove|abort-deconfigure)
+        cleanup_legacy_rc_local
+        ;;
+esac
+
+exit 0

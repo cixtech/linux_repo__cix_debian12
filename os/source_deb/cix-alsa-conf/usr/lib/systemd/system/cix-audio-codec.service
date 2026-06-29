@@ -1,0 +1,12 @@
+[Unit]
+Description=Initialize CIX Audio Codec (I2S/Headset)
+After=sound.target
+ConditionPathExists=/usr/bin/cix_audio_codec.sh
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/cix_audio_codec.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

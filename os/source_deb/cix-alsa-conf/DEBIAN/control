@@ -1,0 +1,10 @@
+Package: cix-alsa-conf
+Version: 1.0.1
+Architecture: all
+Maintainer: os <micheal.chen@cix.tech.com>
+Section: sound
+Priority: optional
+Depends: systemd
+Description: CIX ALSA UCM configuration package
+ Installs the CIX ALSA UCM2 profiles and selects the board-specific
+ cix-ipbloq-hda HiFi profile at boot with a systemd oneshot service.

@@ -47,15 +47,7 @@ if [[ -e "/usr/share/applications/smplayer.desktop" ]]; then
 sed -i 's/Exec=smplayer /Exec=env QT_QPA_PLATFORM=xcb; smplayer /' /usr/share/applications/smplayer.desktop
 fi
 
-ln -sf /usr/lib/systemd/user/pulseaudio-bluetooth-autoconnect.service /etc/systemd/user/default.target.wants/pulseaudio-bluetooth-autoconnect.service
-
-systemctl enable bluetooth-autoconnect
-
 if [[ -e "/usr/share/applications/chromium.desktop" ]]; then
 sed -i '/Exec=/ s/$/ --gtk-version=4/'  /usr/share/applications/chromium.desktop
 fi
 
-
-if [[ -e "/usr/lib/systemd/system/systemd-firstboot.service" ]] && [[ -e "/usr/sbin/rfkill" ]]; then
-    sed -i "/ExecStart/a ExecStartPost=/bin/bash -c 'rfkill block bluetooth'" /usr/lib/systemd/system/systemd-firstboot.service
-fi

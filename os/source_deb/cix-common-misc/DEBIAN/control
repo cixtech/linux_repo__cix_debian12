@@ -2,4 +2,6 @@ Package: cix-common-misc
 Version: 1.0.0
 Architecture: arm64
 Maintainer: os <jenny.guo@cix.tech.com>
+Section: utils
+Priority: optional
 Description: Used for OS common  customize
